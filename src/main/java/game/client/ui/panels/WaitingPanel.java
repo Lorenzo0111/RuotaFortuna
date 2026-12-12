@@ -1,5 +1,6 @@
 package game.client.ui.panels;
 
+import game.GamePlayer;
 import game.client.Client;
 import game.client.ui.ClientGUI;
 import game.packets.GamePacket;
@@ -12,6 +13,7 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.io.IOException;
+import java.util.List;
 
 import static game.utils.UIColors.*;
 import static game.utils.UIUtils.createStyledButton;
@@ -150,7 +152,7 @@ public class WaitingPanel extends JFrame {
         startGameButton = createStyledButton("Inizia Partita", SECONDARY_COLOR);
         startGameButton.setPreferredSize(new Dimension(200, 50));
         startGameButton.addActionListener(a -> this.startGame());
-        startGameButton.setEnabled(client.getGame().getPlayers().size() >= 2);
+        startGameButton.setEnabled(canStart());
         bottomPanel.add(startGameButton, BorderLayout.CENTER);
 
         playersListPanel.add(bottomPanel, BorderLayout.SOUTH);
@@ -232,8 +234,16 @@ public class WaitingPanel extends JFrame {
 
         if (authenticated) SwingUtilities.invokeLater(() -> {
             playersListPanel.update();
-            if (startGameButton != null) startGameButton.setEnabled(client.getGame().getPlayers().size() >= 2);
+            if (startGameButton != null) startGameButton.setEnabled(canStart());
         });
+    }
+
+    /**
+     * @return True se ci sono almeno 2 giocatori e tutti hanno inserito il nome utente
+     */
+    private boolean canStart() {
+        List<GamePlayer> players = client.getGame().getPlayers();
+        return players.size() >= 2 && players.stream().allMatch(GamePlayer::hasUsername);
     }
 
 }

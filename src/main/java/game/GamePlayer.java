@@ -47,6 +47,13 @@ public abstract class GamePlayer {
     }
 
     /**
+     * @return True se il giocatore ha già inserito un nome utente valido
+     */
+    public boolean hasUsername() {
+        return username != null && !username.equals(DEFAULT_USERNAME);
+    }
+
+    /**
      * Imposta i punti del giocatore
      * @param points I nuovi punti
      */

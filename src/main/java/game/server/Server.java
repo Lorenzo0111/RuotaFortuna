@@ -42,6 +42,9 @@ public class Server {
 
             game.getPlayers().forEach(player -> client.write(new PlayerUpdatePacket(player)));
             game.getPlayers().add(client);
+
+            // Notifica gli altri giocatori che c'è un nuovo giocatore in attesa del nome utente
+            broadcast(new PlayerUpdatePacket(client));
         } catch (IOException e) {
             e.printStackTrace();
         }

@@ -115,7 +115,7 @@ public class ConnectedClient extends GamePlayer implements Runnable {
                     case AuthPacket authPacket -> {
                         String username = authPacket.getUsername().trim();
 
-                        if (username.length() < 3) {
+                        if (username.length() < 3 || username.equalsIgnoreCase(DEFAULT_USERNAME)) {
                             this.write(new GameErrorPacket(GameErrorPacket.ErrorType.INVALID_USERNAME));
                             continue;
                         }
@@ -130,6 +130,12 @@ public class ConnectedClient extends GamePlayer implements Runnable {
                         server.broadcast(new PlayerUpdatePacket(this));
                     }
                     case RestartPacket ignored -> {
+                        // Non avviare la partita finché tutti i giocatori non hanno inserito il nome utente
+                        if (!game.getPlayers().stream().allMatch(GamePlayer::hasUsername)) {
+                            System.out.println("ATTENZIONE! " + getUsername() + " ha provato ad avviare la partita prima che tutti i giocatori inserissero il nome");
+                            continue;
+                        }
+
                         game.start();
                         game.getPlayers().forEach(player -> server.broadcast(new PlayerUpdatePacket(player)));
                         server.broadcast(new UpdatePacket().setSerialized(game.serialize()));
